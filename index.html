@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <!-- 
+      Название: arlecchino crimson ember
+      Перевод: арлекино багровый уголь
+    -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>arlecchino crimson ember</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Quicksand:wght@400;700&family=Italiana&display=swap" rel="stylesheet">
+
+    <style>
+        /* =============================================
+           Название: arlecchino crimson ember
+           Перевод: арлекино багровый уголь
+           Версия: 3.0 (мобильная)
+           ============================================= */
+        
+        :root {
+            --c-void: #050505;
+            --c-smoke: #121212;
+            --c-ash: #2a2a2a;
+            --c-crimson: #8b0000;
+            --c-crimson-dim: #4a0000;
+            --c-gold: #b39b6c;
+            --c-white: #ffffff;
+            --c-grey: #999999;
+            --glass: rgba(8, 8, 8, 0.96);
+            --border: 1px solid rgba(139, 0, 0, 0.3);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes breathe-pyro {
+            0%, 100% { filter: drop-shadow(0 0 15px rgba(139, 0, 0, 0.3)); transform: scale(1); }
+            50% { filter: drop-shadow(0 0 40px rgba(139, 0, 0, 0.5)); transform: scale(1.02); }
+        }
+
+        @keyframes pulse-heat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--c-void);
+            background-image: radial-gradient(var(--c-crimson-dim) 1px, transparent 1px);
+            background-size: 40px 40px;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            font-family: 'Quicksand', sans-serif;
+            color: var(--c-white);
+            overflow-x: hidden;
+            padding: 10px;
+        }
+
+        /* --- CANVAS ДЛЯ ИСКР (фикс для мобилы) --- */
+        #canvas-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* --- ОСНОВНОЙ КОНТЕЙНЕР (вертикальный на мобиле) --- */
+        .main-deck {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 10px 0 20px 0;
+            z-index: 10;
+            position: relative;
+        }
+
+        /* --- КОЛОНКИ (все в колонку на мобиле) --- */
+        .col-left,
+        .col-center,
+        .col-right {
+            animation: float 6s ease-in-out infinite;
+            width: 100%;
+        }
+        .col-center { animation-delay: 0.5s; }
+        .col-right { animation-delay: 1s; }
+
+        /* ============================================
+           ПРОФИЛЬ
+           ============================================ */
+        .profile-area {
+            position: relative;
+            height: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            margin-bottom: 10px;
+        }
+
+        .render-float {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            height: 280px;
+            background: url('https://i.ibb.co/Cs5h7SMN/arle.png') center bottom no-repeat;
+            background-size: contain;
+            z-index: 1;
+            animation: breathe-pyro 5s ease-in-out infinite;
+            -webkit-mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
+            mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
+        }
+
+        .profile-text {
+            z-index: 2;
+            text-align: center;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        .profile-text h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 32px;
+            font-weight: 900;
+            margin: 0;
+            color: var(--c-white);
+            letter-spacing: 3px;
+            text-shadow: 0 0 20px rgba(139, 0, 0, 0.6);
+        }
+        .profile-text p {
+            font-size: 9px;
+            letter-spacing: 2px;
+            opacity: 0.8;
+            color: var(--c-grey);
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        /* ============================================
+           БОКСЫ
+           ============================================ */
+        .box {
+            background: var(--glass);
+            border: var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.8), inset 0 0 10px rgba(139, 0, 0, 0.1);
+            position: relative;
+            margin-bottom: 12px;
+            transition: 0.4s;
+            width: 100%;
+        }
+        .box:active {
+            border-color: var(--c-crimson);
+            filter: drop-shadow(0 0 15px rgba(139, 0, 0, 0.3));
+        }
+
+        .label {
+            position: absolute;
+            top: -10px;
+            left: 16px;
+            background: var(--c-crimson);
+            color: var(--c-white);
+            padding: 3px 14px;
+            border-radius: 0px;
+            font-family: 'Cinzel', serif;
+            font-size: 8px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ============================================
+           СЕТКА С ГИФКАМИ (2x2 на мобиле)
+           ============================================ */
+        .col-center {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .gif-bubble {
+            background: var(--c-smoke);
+            border: var(--border);
+            border-radius: 10px;
+            padding: 4px;
+            overflow: hidden;
+            transition: 0.5s;
+            aspect-ratio: 1 / 1;
+        }
+        .gif-bubble:active {
+            transform: scale(0.97);
+            border-color: var(--c-crimson);
+        }
+        .gif-bubble img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 6px;
+            opacity: 0.85;
+            filter: contrast(1.1) brightness(0.9);
+        }
+
+        /* ============================================
+           ПЛЕЕР (уменьшенный)
+           ============================================ */
+        .fem-player {
+            background: rgba(10, 10, 10, 0.9);
+            border: 1px solid var(--c-ash);
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+            margin-bottom: 12px;
+            position: relative;
+        }
+        .fem-player::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 10%;
+            width: 80%;
+            height: 2px;
+            background: var(--c-crimson);
+            filter: blur(3px);
+            opacity: 0.6;
+        }
+
+        #track-name {
+            font-family: 'Cinzel', serif;
+            font-size: 11px;
+            margin-bottom: 12px;
+            color: var(--c-white);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            min-height: 20px;
+        }
+
+        .btn-ctrl {
+            background: none;
+            border: 1px solid var(--c-ash);
+            color: var(--c-white);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 14px;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn-ctrl:active {
+            background: var(--c-crimson);
+            color: var(--c-white);
+            border-color: var(--c-crimson);
+            box-shadow: 0 0 25px var(--c-crimson);
+            transform: scale(0.92);
+        }
+        .btn-ctrl#play-btn {
+            width: 44px;
+            height: 44px;
+            border-color: var(--c-crimson);
+            color: var(--c-crimson);
+            font-size: 18px;
+        }
+        .btn-ctrl#play-btn:active {
+            background: var(--c-crimson);
+            color: var(--c-white);
+            border-color: var(--c-crimson);
+        }
+
+        /* --- Прогресс-бар --- */
+        .progress-wrapper {
+            width: 100%;
+            height: 3px;
+            background: var(--c-ash);
+            cursor: pointer;
+            border-radius: 2px;
+            margin-top: 6px;
+            touch-action: none;
+        }
+        #p-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--c-crimson);
+            box-shadow: 0 0 15px var(--c-crimson);
+            border-radius: 2px;
+            transition: width 0.05s linear;
+        }
+
+        /* ============================================
+           ТРЕК-ЛИСТ (уменьшенный)
+           ============================================ */
+        .track-list {
+            overflow-y: auto;
+            flex: 1;
+            max-height: 150px;
+            padding-right: 4px;
+        }
+        .track-list::-webkit-scrollbar {
+            width: 2px;
+        }
+        .track-list::-webkit-scrollbar-thumb {
+            background: var(--c-crimson-dim);
+            border-radius: 4px;
+        }
+
+        .track-item {
+            background: rgba(255,255,255,0.01);
+            border-radius: 5px;
+            padding: 8px 10px;
+            cursor: pointer;
+            font-size: 10px;
+            margin-bottom: 4px;
+            transition: 0.3s;
+            display: flex;
+            gap: 8px;
+            border: 1px solid transparent;
+            color: var(--c-grey);
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .track-item:active {
+            background: rgba(139, 0, 0, 0.1);
+            color: var(--c-white);
+            padding-left: 14px;
+            border-color: var(--c-crimson);
+        }
+        .track-item.active {
+            border-color: var(--c-crimson);
+            background: rgba(139, 0, 0, 0.1);
+            color: var(--c-white);
+            font-weight: bold;
+            border-left-width: 3px;
+        }
+
+        /* ============================================
+           ФУТЕР
+           ============================================ */
+        .footer-log {
+            padding: 12px 15px;
+            font-size: 10px;
+            line-height: 1.5;
+            border: var(--border);
+            border-radius: 10px;
+            background: var(--glass);
+            color: var(--c-grey);
+            border-top: 2px solid var(--c-crimson);
+            margin-top: 0;
+        }
+        .footer-log b {
+            color: var(--c-white);
+            font-family: 'Cinzel', serif;
+            font-size: 8px;
+            letter-spacing: 1px;
+        }
+
+        /* ============================================
+           ФИКСЫ ДЛЯ МАЛЕНЬКИХ ЭКРАНОВ
+           ============================================ */
+        @media (max-width: 420px) {
+            .profile-area { height: 220px; }
+            .render-float { height: 220px; }
+            .profile-text h2 { font-size: 26px; }
+            .profile-text p { font-size: 8px; }
+
+            .box { padding: 12px; }
+            .label { font-size: 7px; padding: 2px 10px; top: -8px; left: 12px; }
+
+            .fem-player { padding: 10px; }
+            #track-name { font-size: 10px; }
+            .btn-ctrl { width: 30px; height: 30px; font-size: 12px; }
+            .btn-ctrl#play-btn { width: 38px; height: 38px; font-size: 15px; }
+
+            .track-item { font-size: 9px; padding: 6px 8px; }
+            .track-list { max-height: 120px; }
+
+            .footer-log { font-size: 9px; padding: 10px 12px; }
+        }
+
+        @media (max-width: 360px) {
+            .profile-area { height: 180px; }
+            .render-float { height: 180px; }
+            .profile-text h2 { font-size: 22px; }
+
+            .col-center { gap: 6px; }
+            .gif-bubble { padding: 3px; }
+
+            .track-list { max-height: 100px; }
+        }
+
+        /* --- Убираем скролл на телефонах --- */
+        ::-webkit-scrollbar {
+            width: 2px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--c-crimson-dim);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CANVAS ДЛЯ ИСКР -->
+    <canvas id="canvas-bg"></canvas>
+
+    <!-- ОСНОВНОЙ КОНТЕЙНЕР -->
+    <div class="main-deck">
+        <!-- ЛЕВАЯ КОЛОНКА (профиль) -->
+        <div class="col-left">
+            <div class="profile-area">
+                <div class="render-float"></div>
+                <div class="profile-text">
+                    <h2>Arlecchino</h2>
+                    <p>The Fourth Fatui Harbinger</p>
+                </div>
+            </div>
+            <div class="box">
+                <span class="label">Affiliation</span>
+                <div style="text-align:center; font-size:11px; font-family:'Cinzel', serif; color:var(--c-white);">House of the Hearth</div>
+            </div>
+            <div class="box">
+                <span class="label">decree</span>
+                <div style="font-size:9px; text-align:center; font-style:italic; color:var(--c-grey); line-height:1.4;">
+                    "Children are like embers. If you tend to them with care, they light the way. If you ignore them, they burn the house down."
+                </div>
+            </div>
+        </div>
+
+        <!-- ЦЕНТРАЛЬНАЯ КОЛОНКА (гифки 2x2) -->
+        <div class="col-center">
+            <div class="gif-bubble"><img src="https://i.ibb.co/9kZWjsrd/arle.gif" alt="arle1" loading="lazy"></div>
+            <div class="gif-bubble"><img src="https://i.ibb.co/bg2YKDg6/arle1.gif" alt="arle2" loading="lazy"></div>
+            <div class="gif-bubble"><img src="https://i.ibb.co/jPBn9jV9/arle2.gif" alt="arle3" loading="lazy"></div>
+            <div class="gif-bubble"><img src="https://i.ibb.co/XZ1zyC4W/arle3.gif" alt="arle4" loading="lazy"></div>
+        </div>
+
+        <!-- ПРАВАЯ КОЛОНКА (плеер) -->
+        <div class="col-right">
+            <div class="box" style="display:flex; flex-direction:column; margin-bottom:12px;">
+                <span class="label">Crimson Melodies</span>
+                <div class="fem-player">
+                    <div id="track-name">Select a Melody</div>
+                    <div style="display:flex; justify-content:center; gap:10px; margin-bottom:10px;">
+                        <button class="btn-ctrl" onclick="prevTrack()" aria-label="Previous">❮</button>
+                        <button class="btn-ctrl" id="play-btn" onclick="togglePlay()" aria-label="Play/Pause" style="width:44px; height:44px; border-color:var(--c-crimson); color:var(--c-crimson);">▶</button>
+                        <button class="btn-ctrl" onclick="nextTrack()" aria-label="Next">❯</button>
+                    </div>
+                    <div class="progress-wrapper" onclick="seek(event)" ontouchstart="seekTouch(event)">
+                        <div id="p-bar"></div>
+                    </div>
+                </div>
+                <div class="track-list">
+                    <div class="track-item" onclick="selectTrack(0)" data-url="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3">I. The Knave's Aria</div>
+                    <div class="track-item" onclick="selectTrack(1)" data-url="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3">II. Hearth's Shadow</div>
+                    <div class="track-item" onclick="selectTrack(2)" data-url="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3">III. Children of Ash</div>
+                    <div class="track-item" onclick="selectTrack(3)" data-url="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3">IV. Crimson Moon</div>
+                </div>
+            </div>
+            <div class="footer-log">
+                <b>FATHER'S LOG</b><br>
+                "Weakness is a slow-burning fire. It consumes you from within until nothing remains but ash. In my house, we are the flame, not the fuel."
+            </div>
+        </div>
+    </div>
+
+    <audio id="audio-engine"></audio>
+
+    <script>
+        // =============================================
+        // Название: arlecchino crimson ember
+        // Перевод: арлекино багровый уголь
+        // Версия: 3.0 (мобильная)
+        // Описание: Аудио-плеер + искры Pyro
+        // =============================================
+
+        // --- АУДИО ПЛЕЕР ---
+        const audio = document.getElementById('audio-engine');
+        const playBtn = document.getElementById('play-btn');
+        const pBar = document.getElementById('p-bar');
+        const nameDisp = document.getElementById('track-name');
+        const items = document.querySelectorAll('.track-item');
+        let currentIdx = -1;
+
+        function selectTrack(idx) {
+            currentIdx = idx;
+            items.forEach(i => i.classList.remove('active'));
+            items[idx].classList.add('active');
+            audio.src = items[idx].getAttribute('data-url');
+            nameDisp.innerText = items[idx].innerText;
+            audio.play()
+                .then(() => playBtn.innerText = '❚❚')
+                .catch(() => playBtn.innerText = '▶');
+        }
+
+        function togglePlay() {
+            if (currentIdx === -1) { selectTrack(0); return; }
+            if (audio.paused) {
+                audio.play().catch(() => {});
+                playBtn.innerText = '❚❚';
+            } else {
+                audio.pause();
+                playBtn.innerText = '▶';
+            }
+        }
+
+        function nextTrack() {
+            selectTrack((currentIdx + 1) % items.length);
+        }
+
+        function prevTrack() {
+            selectTrack((currentIdx - 1 + items.length) % items.length);
+        }
+
+        // --- Прогресс-бар ---
+        audio.ontimeupdate = () => {
+            if (audio.duration) {
+                pBar.style.width = (audio.currentTime / audio.duration) * 100 + '%';
+            }
+        };
+
+        // Клик по прогресс-бару (мышь)
+        function seek(e) {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width;
+            if (audio.duration) {
+                audio.currentTime = x * audio.duration;
+            }
+        }
+
+        // Тач для прогресс-бара (мобила)
+        function seekTouch(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            if (!touch) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const x = (touch.clientX - rect.left) / rect.width;
+            if (audio.duration) {
+                audio.currentTime = x * audio.duration;
+            }
+        }
+
+        // --- Обработка окончания трека ---
+        audio.addEventListener('ended', () => {
+            playBtn.innerText = '▶';
+            pBar.style.width = '0%';
+        });
+
+        // --- СИСТЕМА ИСКР (Pyro Embers) ---
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+        let pts = [];
+
+        function initCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            pts = [];
+            const count = Math.min(80, Math.floor(window.innerWidth / 8));
+            for (let i = 0; i < count; i++) {
+                pts.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height + canvas.height,
+                    s: Math.random() * 2 + 1,
+                    spY: Math.random() * -1.5 - 0.5,
+                    spX: Math.random() * 1 - 0.5,
+                    o: Math.random() * 5,
+                    c: Math.random() > 0.4 ? '#8b0000' : '#b39b6c',
+                    a: Math.random() * 0.5 + 0.2
+                });
+            }
+        }
+
+        function drawEmbers() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.globalCompositeOperation = 'lighter';
+            pts.forEach(p => {
+                ctx.fillStyle = p.c;
+                ctx.globalAlpha = p.a;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = p.c;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.s, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                p.y += p.spY;
+                p.x += p.spX + Math.sin(p.o += 0.02) * 0.4;
+
+                if (p.y < -20) {
+                    p.y = canvas.height + 20;
+                    p.x = Math.random() * canvas.width;
+                }
+            });
+            requestAnimationFrame(drawEmbers);
+        }
+
+        window.addEventListener('resize', () => {
+            initCanvas();
+        });
+
+        initCanvas();
+        drawEmbers();
+
+        // --- ЛОГ ---
+        console.log('🔥 Arlecchino Crimson Ember initialized');
+        console.log('📛 Название: arlecchino crimson ember');
+        console.log('📛 Перевод: арлекино багровый уголь');
+        console.log('📱 Адаптировано для мобильных устройств');
+        console.log('💡 Нажми ▶ чтобы слушать');
+    </script>
+</body>
+</html>
